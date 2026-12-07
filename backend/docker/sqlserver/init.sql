@@ -1,0 +1,18 @@
+USE [master];
+GO
+
+IF DB_ID(N'AuthDB') IS NULL
+    CREATE DATABASE [AuthDB];
+GO
+
+IF DB_ID(N'EventDB') IS NULL
+    CREATE DATABASE [EventDB];
+GO
+
+IF DB_ID(N'TicketDB') IS NULL
+    CREATE DATABASE [TicketDB];
+GO
+
+IF DB_ID(N'BookingDB') IS NULL
+    CREATE DATABASE [BookingDB];
+GO
