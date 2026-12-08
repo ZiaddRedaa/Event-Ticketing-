@@ -1,0 +1,11 @@
+package com.eventticketing.logging;
+
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
+import org.springframework.context.annotation.Import;
+
+@AutoConfiguration
+@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
+@Import({RequestLoggingFilter.class, ServiceLoggingAspect.class, ControllerFailureAspect.class})
+public class TicketingLoggingConfiguration {
+}

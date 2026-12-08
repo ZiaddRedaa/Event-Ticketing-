@@ -1,28 +1,114 @@
+x-local-sql-server-password: &local-sql-server-password ${MSSQL_SA_PASSWORD:-EventTicketingLocal!2026}
+x-local-booking-service-key: &local-booking-service-key ${BOOKING_SERVICE_KEY:-event-ticketing-local-booking}
+
 services:
-  api-gateway:
-    build: ./src/api
+  discovery-service:
+    build:
+      context: ./backend/src
+      dockerfile: discovery/Dockerfile
+    volumes:
+      - application-logs:/app/data
     ports:
-      - "127.0.0.1:${GATEWAY_PORT:-8080}:8080"
+      - "127.0.0.1:8761:8761"
+
+  api-gateway:
+    build:
+      context: ./backend/src
+      dockerfile: api/Dockerfile
+    volumes:
+      - application-logs:/app/data
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8180}:8180"
+    environment:
+      EUREKA_SERVER_URL: http://discovery-service:8761/eureka/
+    depends_on:
+      discovery-service:
+        condition: service_started
 
   auth-service:
-    build: ./src/auth
+    build:
+      context: ./backend/src
+      dockerfile: auth/Dockerfile
+    volumes:
+      - application-logs:/app/data
+    ports:
+      - "127.0.0.1:8181:8081"
+    environment:
+      EUREKA_SERVER_URL: http://discovery-service:8761/eureka/
+      EUREKA_PREFER_IP_ADDRESS: "true"
+      SPRING_DATASOURCE_URL: "jdbc:sqlserver://sqlserver:1433;databaseName=AuthDB;encrypt=true;trustServerCertificate=true"
+    depends_on:
+      discovery-service:
+        condition: service_started
+      sqlserver-init:
+        condition: service_completed_successfully
 
   event-service:
-    build: ./src/event
+    build:
+      context: ./backend/src
+      dockerfile: event/Dockerfile
+    volumes:
+      - application-logs:/app/data
+    ports:
+      - "127.0.0.1:8182:8082"
+    environment:
+      EUREKA_SERVER_URL: http://discovery-service:8761/eureka/
+      EUREKA_PREFER_IP_ADDRESS: "true"
+      SPRING_DATASOURCE_URL: "jdbc:sqlserver://sqlserver:1433;databaseName=EventDB;encrypt=true;trustServerCertificate=true"
+    depends_on:
+      discovery-service:
+        condition: service_started
+      sqlserver-init:
+        condition: service_completed_successfully
 
   ticket-service:
-    build: ./src/ticket
+    build:
+      context: ./backend/src
+      dockerfile: ticket/Dockerfile
+    volumes:
+      - application-logs:/app/data
+    ports:
+      - "127.0.0.1:8183:8083"
+    environment:
+      EUREKA_SERVER_URL: http://discovery-service:8761/eureka/
+      EUREKA_PREFER_IP_ADDRESS: "true"
+      SPRING_DATASOURCE_URL: "jdbc:sqlserver://sqlserver:1433;databaseName=TicketDB;encrypt=true;trustServerCertificate=true"
+      EVENT_SERVICE_URL: http://event-service:8082
+      BOOKING_SERVICE_KEY: *local-booking-service-key
+    depends_on:
+      discovery-service:
+        condition: service_started
+      sqlserver-init:
+        condition: service_completed_successfully
 
   booking-service:
-    build: ./src/booking
+    build:
+      context: ./backend/src
+      dockerfile: booking/Dockerfile
+    volumes:
+      - application-logs:/app/data
+    ports:
+      - "127.0.0.1:8184:8084"
+    environment:
+      EUREKA_SERVER_URL: http://discovery-service:8761/eureka/
+      EUREKA_PREFER_IP_ADDRESS: "true"
+      SPRING_DATASOURCE_URL: "jdbc:sqlserver://sqlserver:1433;databaseName=BookingDB;encrypt=true;trustServerCertificate=true"
+      AUTH_SERVICE_URL: http://auth-service:8081
+      EVENT_SERVICE_URL: http://event-service:8082
+      TICKET_SERVICE_URL: http://ticket-service:8083
+      BOOKING_SERVICE_KEY: *local-booking-service-key
+    depends_on:
+      discovery-service:
+        condition: service_started
+      sqlserver-init:
+        condition: service_completed_successfully
 
   sqlserver:
-    profiles: [database]
     image: mcr.microsoft.com/mssql/server:2022-latest
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
-      MSSQL_SA_PASSWORD:
+      MSSQL_SA_PASSWORD: *local-sql-server-password
     volumes:
       - sqlserver-data:/var/opt/mssql
     healthcheck:
@@ -35,17 +121,17 @@ services:
       start_period: 20s
 
   sqlserver-init:
-    profiles: [database]
     image: mcr.microsoft.com/mssql/server:2022-latest
     depends_on:
       sqlserver:
         condition: service_healthy
     environment:
-      SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD:-}
+      SQLCMDPASSWORD: *local-sql-server-password
     volumes:
-      - ./docker/sqlserver/init.sql:/init.sql:ro
+      - ./backend/docker/sqlserver/init.sql:/init.sql:ro
     entrypoint: ["/opt/mssql-tools18/bin/sqlcmd"]
     command: ["-S", "sqlserver", "-U", "sa", "-C", "-b", "-i", "/init.sql"]
 
 volumes:
   sqlserver-data:
+  application-logs:
