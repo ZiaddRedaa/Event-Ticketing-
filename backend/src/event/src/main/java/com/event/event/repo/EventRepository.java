@@ -24,7 +24,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     @Query("""
         select e from Event e
         where e.status = :status
-          and (:title is null or locate(:title, lower(e.title)) > 0)
+          and (:title = '' or locate(:title, lower(e.title)) > 0)
           and (:categoryId is null or e.category.id = :categoryId)
           and (:start is null or e.date >= :start)
           and (:end is null or e.date < :end)

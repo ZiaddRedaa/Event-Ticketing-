@@ -1,0 +1,1 @@
+[![Architecture diagram of ziaddredaa/event-ticketing-](https://gitdiagram.com/ziaddredaa/event-ticketing-/diagram.png)](https://gitdiagram.com/ziaddredaa/event-ticketing-?utm_source=readme&utm_medium=picture)

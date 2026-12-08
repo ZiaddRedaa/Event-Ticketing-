@@ -82,7 +82,7 @@ public class EventService {
     }
 
     public EventPage<EventDetails> listPublished(String title, Long categoryId, LocalDate date, Pageable pageable) {
-        String search = title == null || title.isBlank() ? null : title.strip().toLowerCase(Locale.ROOT);
+        String search = title == null ? "" : title.strip().toLowerCase(Locale.ROOT);
         LocalDateTime start = date == null ? null : date.atStartOfDay();
         LocalDateTime end = date == null ? null : start.plusDays(1);
         return EventPage.from(events.findPublished(Status.ACTIVE, search, categoryId, start, end, pageable)

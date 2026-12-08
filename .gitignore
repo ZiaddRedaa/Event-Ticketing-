@@ -1,2 +1,26 @@
-/.env
+# Local environment overrides
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Maven build output and application logs
+target/
+!**/src/main/**/target/
+!**/src/test/**/target/
 logs/
+*.log
+*.log.*
+
+# Frontend dependencies and build output
+node_modules/
+/frontend/dist/
+/frontend/coverage/
+
+# Editor and OS files
+/.vscode/*
+!/.vscode/settings.json
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
