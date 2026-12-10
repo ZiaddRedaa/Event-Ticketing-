@@ -38,6 +38,7 @@ export default function Navbar() {
 
                 {user && (
                     <Link to="/bookings">My Bookings</Link>
+
                 )}
             </nav>
 

@@ -705,3 +705,19 @@ a {
         font-size: 11px;
     }
 }
+
+.view-details {
+    display: inline-block;
+    background-color: #3d1f81;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: 0.3s ease;
+}
+
+.view-details:hover {
+    background-color: #40158e;
+    color: white;
+}

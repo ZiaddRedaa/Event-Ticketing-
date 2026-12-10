@@ -41,7 +41,8 @@ export default function EventCatalog() {
         loadCategories();
     }, []);
 
-    // Load events
+
+
     useEffect(() => {
         async function loadEvents() {
             setLoading(true);
@@ -331,14 +332,9 @@ export default function EventCatalog() {
                                         <div className="card-footer">
 
                                             <span>EVENT TICKET</span>
-
-                                            <Link
-                                                to={`/events/${event.id}`}
-                                                className="details-button"
-                                            >
-                                                View Details →
+                                            <Link to={`/events/${event.id}`} className="view-details">
+                                                View Details
                                             </Link>
-
                                         </div>
 
                                     </div>
@@ -348,7 +344,7 @@ export default function EventCatalog() {
 
                         </div>
 
-                        {/* Pagination */}
+
                         {totalPages > 1 && (
                             <div className="pagination">
 

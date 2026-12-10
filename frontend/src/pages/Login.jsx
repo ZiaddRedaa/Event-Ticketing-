@@ -1,4 +1,5 @@
 
+
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { loginUser } from '../services/authService.js';
@@ -25,9 +26,23 @@ export default function Login() {
         try {
             setLoading(true);
 
-            await loginUser(email.trim(), password);
+            const user = await loginUser(email.trim(), password);
 
-            navigate('/');
+            const role = user.role?.toUpperCase();
+
+            if (role === 'ADMIN') {
+                navigate('/admin');
+            }
+            else if (role === 'ORGANIZER') {
+                navigate('/organizer');
+            }
+            else if (role === 'CLIENT' || role === 'CUSTOMER') {
+                navigate('/events');
+            }
+            else {
+                setError('Unknown user role.');
+            }
+
         } catch (err) {
             setError(
                 err.message || 'Login failed. Please check your details.'
@@ -161,3 +176,4 @@ export default function Login() {
         </div>
     );
 }
+

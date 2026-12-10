@@ -32,7 +32,7 @@ async function sendRequest(url, options = {}) {
     return data;
 }
 
-// Create a customer account
+
 export function registerClient(userData) {
     return sendRequest('/auth/register/client', {
         method: 'POST',
@@ -40,7 +40,9 @@ export function registerClient(userData) {
     });
 }
 
-// Login and get the current user
+
+
+
 export async function loginUser(email, password) {
     const session = await sendRequest('/auth/login', {
         method: 'POST',
@@ -51,23 +53,23 @@ export async function loginUser(email, password) {
         throw new Error('The server did not return an access token.');
     }
 
-    const user = await sendRequest('/users/me', {
-        headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-        },
-    });
-
     localStorage.setItem('accessToken', session.accessToken);
-    localStorage.setItem('user', JSON.stringify(user));
 
     if (session.expiresIn) {
         const expiresAt = Date.now() + session.expiresIn * 1000;
         localStorage.setItem('expiresAt', String(expiresAt));
     }
 
+    const user = await sendRequest('/users/me', {
+        headers: {
+            Authorization: `Bearer ${session.accessToken}`,
+        },
+    });
+
+    localStorage.setItem('user', JSON.stringify(user));
+
     return user;
 }
-
 
 
 export function getCurrentUser() {
@@ -85,11 +87,8 @@ export function getCurrentUser() {
 }
 
 
-
-
 export function logoutUser() {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('user');
     localStorage.removeItem('expiresAt');
 }
-
