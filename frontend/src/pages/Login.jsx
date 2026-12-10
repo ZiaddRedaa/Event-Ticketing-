@@ -1,11 +1,12 @@
 
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { loginUser } from '../services/authService.js';
 import './Auth.css';
 
 export default function Login() {
     const navigate = useNavigate();
+    const location = useLocation();
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -25,9 +26,20 @@ export default function Login() {
         try {
             setLoading(true);
 
-            await loginUser(email.trim(), password);
+            const user = await loginUser(email.trim(), password);
 
-            navigate('/');
+            // Go back to the page the user wanted, or to their own workspace.
+            const from = location.state?.from;
+
+            if (from) {
+                navigate(from, { replace: true });
+            } else if (user?.role === 'ADMIN') {
+                navigate('/admin');
+            } else if (user?.role === 'ORGANIZER') {
+                navigate('/organizer/events');
+            } else {
+                navigate('/');
+            }
         } catch (err) {
             setError(
                 err.message || 'Login failed. Please check your details.'

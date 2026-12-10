@@ -1,5 +1,5 @@
 
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 
 import Login from './pages/Login.jsx';
 //import Register from './pages/Register.jsx';
@@ -9,6 +9,7 @@ import OrganizerRegister from './pages/OrganizerRegister.jsx';
 //import Login from './pages/Login.jsx';
 
 import EventCatalog from './pages/EventCatalog.jsx';
+import AdminDashboard from './pages/AdminDashboard.jsx';
 
 function EventDetails() {
   return (
@@ -34,6 +35,10 @@ export default function App() {
         <Route path="/" element={<EventCatalog />} />
         <Route path="/events" element={<EventCatalog />} />
         <Route path="/events/:id" element={<EventDetails />} />
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin/events" element={<AdminDashboard />} />
+        <Route path="/admin/organizers" element={<AdminDashboard />} />
+        <Route path="/admin/users" element={<AdminDashboard />} />
         <Route path="*" element={<NotFound />} />
 
           <Route path="/Login" element={<Login />} />
