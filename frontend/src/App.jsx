@@ -1,5 +1,5 @@
 
-import { Routes, Route } from 'react-router-dom';
+import { Navigate, Routes, Route } from 'react-router-dom';
 
 import MyBookings from './pages/MyBookings';
 import Login from './pages/Login.jsx';
@@ -8,6 +8,8 @@ import Register from './pages/Register.jsx';
 import CustomerRegister from './pages/CustomerRegister.jsx';
 import OrganizerRegister from './pages/OrganizerRegister.jsx';
 import EventCatalog from './pages/EventCatalog.jsx';
+import AdminDashboard from './pages/AdminDashboard.jsx';
+import MyEvents from './pages/organizer/MyEvents.jsx';
 
 function NotFound() {
     return (
@@ -24,6 +26,13 @@ export default function App() {
             <Route path="/" element={<EventCatalog />} />
             <Route path="/events" element={<EventCatalog />} />
             <Route path="/events/:id" element={<EventDetails />} />
+
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/events" element={<AdminDashboard />} />
+            <Route path="/admin/organizers" element={<AdminDashboard />} />
+            <Route path="/admin/users" element={<AdminDashboard />} />
+            <Route path="/organizer" element={<Navigate to="/organizer/events" replace />} />
+            <Route path="/organizer/events" element={<MyEvents />} />
 
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />

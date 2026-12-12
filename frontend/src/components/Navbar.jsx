@@ -36,6 +36,10 @@ export default function Navbar() {
 
                 <a href="/#events-section">Events</a>
 
+                {user?.role === 'ADMIN' && (
+                    <Link to="/admin">Admin</Link>
+                )}
+
                 {user && (
                     <Link to="/bookings">My Bookings</Link>
 

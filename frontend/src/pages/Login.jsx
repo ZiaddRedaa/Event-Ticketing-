@@ -1,12 +1,13 @@
 
 
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { loginUser } from '../services/authService.js';
 import './Auth.css';
 
 export default function Login() {
     const navigate = useNavigate();
+    const location = useLocation();
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -27,22 +28,20 @@ export default function Login() {
             setLoading(true);
 
             const user = await loginUser(email.trim(), password);
-
+            const from = location.state?.from;
             const role = user.role?.toUpperCase();
 
             if (role === 'ADMIN') {
-                navigate('/admin');
-            }
-            else if (role === 'ORGANIZER') {
-                navigate('/organizer');
-            }
-            else if (role === 'CLIENT' || role === 'CUSTOMER') {
-                navigate('/events');
-            }
-            else {
+                const adminRoutes = ['/admin', '/admin/events', '/admin/organizers', '/admin/users'];
+                navigate(adminRoutes.includes(from) ? from : '/admin', { replace: true });
+            } else if (role === 'ORGANIZER') {
+                navigate('/organizer/events', { replace: true });
+            } else if (role === 'CLIENT' || role === 'CUSTOMER') {
+                const eventPath = typeof from === 'string' && /^\/events\/[^/]+$/.test(from);
+                navigate(eventPath ? from : '/events', { replace: true });
+            } else {
                 setError('Unknown user role.');
             }
-
         } catch (err) {
             setError(
                 err.message || 'Login failed. Please check your details.'
