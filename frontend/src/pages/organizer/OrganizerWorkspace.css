@@ -1,0 +1,125 @@
+.oe-workspace {
+    max-width: 910px;
+}
+
+.oe-back {
+    display: inline-block;
+    margin-bottom: 18px;
+    color: #663280;
+    font-weight: 700;
+}
+
+.oe-work-panel {
+    margin-top: 22px;
+    padding: clamp(16px, 4vw, 32px);
+    background: white;
+    border: 1px solid #e9ddec;
+    border-radius: 18px;
+}
+
+.oe-work-panel h2 {
+    margin-top: 0;
+    color: #401653;
+}
+
+.oe-work-form fieldset {
+    display: grid;
+    gap: 19px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.oe-work-form label {
+    display: grid;
+    gap: 7px;
+    color: #401653;
+    font-weight: 650;
+}
+
+.oe-work-form :is(input, select, textarea) {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 42px;
+    border: 1px solid #d9c8df;
+    border-radius: 9px;
+    background: white;
+    color: #25202c;
+    padding: 9px 12px;
+    font: inherit;
+    font-weight: 400;
+}
+
+.oe-work-form small {
+    color: #6d6073;
+    font-weight: 400;
+}
+
+.oe-field-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: 16px;
+}
+
+.oe-work-preview {
+    width: min(100%, 480px);
+    max-height: 260px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.oe-work-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.oe-work-actions button:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.oe-work-error {
+    padding: 12px 15px;
+    border-radius: 9px;
+    background: #fff0f2;
+    color: #86213b;
+}
+
+.oe-table-scroll {
+    overflow-x: auto;
+}
+
+.oe-booking-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.oe-booking-table :is(th, td) {
+    padding: 12px 10px;
+    border-bottom: 1px solid #eee4f0;
+    vertical-align: top;
+}
+
+.oe-booking-table th {
+    color: #401653;
+}
+
+.oe-ticket-list {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+}
+
+.oe-ticket-list li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee4f0;
+}

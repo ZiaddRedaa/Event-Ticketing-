@@ -49,6 +49,7 @@ services:
       dockerfile: event/Dockerfile
     volumes:
       - application-logs:/app/data
+      - event-images:/app/event-images
     ports:
       - "127.0.0.1:8182:8082"
     environment:
@@ -137,3 +138,4 @@ services:
 volumes:
   sqlserver-data:
   application-logs:
+  event-images:

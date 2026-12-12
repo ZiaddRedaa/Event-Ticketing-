@@ -50,6 +50,10 @@ export async function getMyBookings(page = 0, size = 9) {
     return sendRequest(`/bookings?page=${page}&size=${size}`);
 }
 
+export function getEventBookings(eventId, page, signal) {
+    return sendRequest(`/bookings/events/${eventId}?page=${page}`, { signal });
+}
+
 
 export async function cancelBooking(bookingId) {
     return sendRequest(`/bookings/${bookingId}/cancel`, {

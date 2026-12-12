@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import EventImage from '../components/EventImage.jsx';
 
 import {
     getEventById,
+    getEventBookingStatus,
     getEventTicketTypes,
+    getAccessToken,
     createBooking,
 } from '../services/eventDetailsService';
 
@@ -68,42 +71,44 @@ function EventDetails() {
     const [selectedTicket, setSelectedTicket] = useState('');
     const [loading, setLoading] = useState(true);
     const [booking, setBooking] = useState(false);
+    const [alreadyBooked, setAlreadyBooked] = useState(false);
     const [error, setError] = useState('');
     const [bookingError, setBookingError] = useState('');
 
     useEffect(() => {
+        let ignore = false;
+
         async function loadEventDetails() {
             setLoading(true);
             setError('');
+            setBookingError('');
 
             try {
-                const [eventData, ticketData] = await Promise.all([
+                const [eventData, ticketData, hasBooking] = await Promise.all([
                     getEventById(id),
                     getEventTicketTypes(id),
+                    getAccessToken() ? getEventBookingStatus(id).catch(() => false) : false,
                 ]);
 
+                if (ignore) return;
                 setEvent(eventData);
-                setTicketTypes(Array.isArray(ticketData) ? ticketData : []);
-
-                if (Array.isArray(ticketData) && ticketData.length > 0) {
-                    const availableTicket = ticketData.find(
-                        (ticket) => ticket.availableQuantity > 0
-                    );
-
-                    if (availableTicket) {
-                        setSelectedTicket(String(availableTicket.id));
-                    }
-                }
+                const tickets = Array.isArray(ticketData) ? ticketData : [];
+                setTicketTypes(tickets);
+                const availableTicket = tickets.find((ticket) => ticket.availableQuantity > 0);
+                setSelectedTicket(availableTicket ? String(availableTicket.id) : '');
+                setAlreadyBooked(hasBooking === true);
             } catch (err) {
-                setError(getErrorMessage(err));
+                if (!ignore) setError(getErrorMessage(err));
             } finally {
-                setLoading(false);
+                if (!ignore) setLoading(false);
             }
         }
 
         if (id) {
             loadEventDetails();
         }
+
+        return () => { ignore = true; };
     }, [id]);
 
     const selectedTicketDetails = ticketTypes.find(
@@ -115,18 +120,14 @@ function EventDetails() {
         : false;
 
     async function handleBooking() {
+        if (booking || alreadyBooked) return;
+
         if (!selectedTicket) {
             setBookingError('Please select a ticket first.');
             return;
         }
 
-        const token =
-            localStorage.getItem('accessToken') ||
-            localStorage.getItem('token') ||
-            sessionStorage.getItem('accessToken') ||
-            sessionStorage.getItem('token');
-
-        if (!token) {
+        if (!getAccessToken()) {
             navigate('/login', {
                 state: { from: `/events/${id}` },
             });
@@ -137,11 +138,8 @@ function EventDetails() {
         setBookingError('');
 
         try {
-            const result = await createBooking(id, selectedTicket);
-
-            navigate('/my-bookings', {
-                state: { bookingId: result?.bookingId },
-            });
+            await createBooking(id, selectedTicket);
+            navigate('/bookings');
         } catch (err) {
             if (err.status === 401) {
                 localStorage.removeItem('accessToken');
@@ -152,6 +150,11 @@ function EventDetails() {
                 navigate('/login', {
                     state: { from: `/events/${id}` },
                 });
+                return;
+            }
+
+            if (err.type === 'urn:event-ticketing:booking:already-booked') {
+                setAlreadyBooked(true);
                 return;
             }
 
@@ -200,6 +203,7 @@ function EventDetails() {
                 </Link>
 
                 <section className="event-details-hero">
+                    <EventImage event={event} className="event-cover-image" />
                     <div className="event-hero-content">
                         <span className="event-category">
                             {event.category?.name || 'Event'}
@@ -266,16 +270,23 @@ function EventDetails() {
 
                     <aside className="ticket-card">
                         <h2>Get Your Ticket</h2>
-                        <p className="ticket-card-subtitle">
-                            Choose your ticket type to continue.
-                        </p>
 
-                        {ticketTypes.length === 0 ? (
+                        {alreadyBooked ? (
+                            <>
+                                <p className="ticket-card-subtitle">
+                                    You already have a booking for this event.
+                                </p>
+                                <Link to="/bookings" className="back-link">Go to My Bookings</Link>
+                            </>
+                        ) : ticketTypes.length === 0 ? (
                             <div className="no-tickets">
                                 No tickets are available for this event yet.
                             </div>
                         ) : (
                             <>
+                                <p className="ticket-card-subtitle">
+                                    Choose your ticket type to continue.
+                                </p>
                                 <label htmlFor="ticketType">Ticket Type</label>
 
                                 <select

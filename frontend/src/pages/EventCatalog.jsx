@@ -9,6 +9,7 @@ import Loader from '../components/Loader.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 
 import heroImage from '../assets/event-hero.jpg';
+import EventImage from '../components/EventImage.jsx';
 import './EventCatalog.css';
 
 export default function EventCatalog() {
@@ -294,6 +295,7 @@ export default function EventCatalog() {
 
                                     <div className={`event-image image-${index % 3}`}>
 
+                                        <EventImage event={event} className="event-cover-image" />
                                         <span className="category-label">
                                             {event.category?.name || 'Event'}
                                         </span>

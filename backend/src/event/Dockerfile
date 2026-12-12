@@ -16,7 +16,8 @@ COPY --from=build /workspace/event/target/*.jar app.jar
 
 ENV SERVER_PORT=8082
 EXPOSE 8082
-RUN install -d -o 10001 -g 10001 /app/data/logs
+RUN install -d -o 10001 -g 10001 /app/data/logs /app/event-images
+ENV EVENT_IMAGES_DIR=/app/event-images
 ENV APP_LOG_DIR=/app/data/logs
 USER 10001:10001
 

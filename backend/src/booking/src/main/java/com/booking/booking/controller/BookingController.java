@@ -52,4 +52,9 @@ public class BookingController {
                                                                    @AuthenticationPrincipal Jwt jwt) {
         return bookings.listForOrganizer(eventId, jwt.getTokenValue(), BookingPage.request(page, size));
     }
+
+    @GetMapping("/events/{eventId}/status")
+    public boolean hasActiveBooking(@PathVariable @Positive long eventId, @AuthenticationPrincipal Jwt jwt) {
+        return bookings.hasActiveBooking(Long.parseLong(jwt.getSubject()), eventId);
+    }
 }

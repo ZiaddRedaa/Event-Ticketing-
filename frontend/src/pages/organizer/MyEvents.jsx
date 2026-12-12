@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar.jsx';
 import Loader from '../../components/Loader.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
+import EventImage from '../../components/EventImage.jsx';
 
 import { getAllMyEvents } from '../../services/eventService.js';
 import { logoutUser } from '../../services/authService.js';
@@ -379,6 +380,7 @@ export default function MyEvents() {
                                             <div
                                                 className={`oe-card__banner oe-card__banner--${index % 3}`}
                                             >
+                                                <EventImage event={event} organizer className="event-cover-image" />
                                                 <span className="oe-card__category">
                                                     {event.category?.name ||
                                                         'Event'}

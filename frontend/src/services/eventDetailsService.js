@@ -1,7 +1,7 @@
 
 const API_URL = '/api';
 
-function getAccessToken() {
+export function getAccessToken() {
     return (
         localStorage.getItem('accessToken') ||
         localStorage.getItem('token') ||
@@ -40,10 +40,11 @@ async function sendRequest(url, options = {}) {
         const error = new Error(
             typeof data === 'string'
                 ? data
-                : data?.message || `Request failed (${response.status})`
+                : data?.detail || data?.message || `Request failed (${response.status})`
         );
 
         error.status = response.status;
+        error.type = data?.type;
         throw error;
     }
 
@@ -56,6 +57,10 @@ export function getEventById(eventId) {
 
 export function getEventTicketTypes(eventId) {
     return sendRequest(`/tickets/events/${eventId}/types`);
+}
+
+export function getEventBookingStatus(eventId) {
+    return sendRequest(`/bookings/events/${eventId}/status`);
 }
 
 export function createBooking(eventId, ticketTypeId) {

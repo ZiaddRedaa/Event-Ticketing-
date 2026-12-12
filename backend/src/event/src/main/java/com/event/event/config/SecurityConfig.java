@@ -31,7 +31,7 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/events", "/api/events/{id}", "/api/categories").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/events", "/api/events/{id}", "/api/events/{id}/image", "/api/categories").permitAll()
                 .requestMatchers("/api/organizer/events", "/api/organizer/events/**").hasRole("ORGANIZER")
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .anyRequest().denyAll()

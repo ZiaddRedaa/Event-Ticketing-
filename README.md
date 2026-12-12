@@ -71,3 +71,14 @@ Press `Ctrl+C` to exit the live log stream. To stop the containers while keeping
 ```powershell
 docker compose down
 ```
+
+
+
+Press `Ctrl+C` to exit the live log stream. To stop the containers while keeping database data and logs, run:
+
+```powershell
+cd 'D:\Book\SWE-2\project\eventTicketing\frontend'
+npm.cmd ci
+npm.cmd run dev
+```
+

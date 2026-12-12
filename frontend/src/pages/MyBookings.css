@@ -200,13 +200,6 @@
     overflow-wrap: anywhere;
 }
 
-.booking-card-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.details-btn,
 .cancel-btn {
     width: 100%;
     padding: 12px;
@@ -216,20 +209,6 @@
     font-weight: bold;
     cursor: pointer;
     box-sizing: border-box;
-}
-
-.details-btn {
-    background: #6941a5;
-    color: white;
-    text-decoration: none;
-    border: 1px solid #6941a5;
-}
-
-.details-btn:hover {
-    background: #503080;
-}
-
-.cancel-btn {
     background: white;
     color: #c44b4b;
     border: 1px solid #f0caca;

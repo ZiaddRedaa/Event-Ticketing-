@@ -40,6 +40,10 @@ export default function Navbar() {
                     <Link to="/admin">Admin</Link>
                 )}
 
+                {user?.role === 'ORGANIZER' && (
+                    <Link to="/organizer/events">My Events</Link>
+                )}
+
                 {user && (
                     <Link to="/bookings">My Bookings</Link>
 

@@ -448,15 +448,17 @@ GET /api/organizer/events/7
 
 **200** — flat event object (same shape as `GET /api/events/{id}`).
 
-Use this flat response to prefill an edit form. Get review status and rejection reason from the organizer list. A missing or unowned event returns `404`.
+Use this flat response to prefill an edit form and read the event status. Get the rejection reason from the organizer list. A missing or unowned event returns `404`.
 
 #### Organizer Form Data
 
-Load categories with `GET /api/categories`. For a new event, use the selected category ID. For an edit, start with the owned event and map `category.id` back to `categoryId` when building the body.
+Load category suggestions with `GET /api/categories`. On create or edit, send `categoryId` for an existing selection or `categoryName` for typed input. The service trims the name, reuses a matching category regardless of letter case, or inserts a new category with a generated ID. The response includes the selected or created category under `event.category`.
 
 #### `POST /api/organizer/events`
 
-**ORGANIZER.** Create an event and submit it for review.
+**ORGANIZER.** Create an event and submit it for review. Send `multipart/form-data` with an `event` part of type `application/json` and an optional `image` file part.
+
+The `event` part contains these fields:
 
 ```json
 {
@@ -481,7 +483,9 @@ Load categories with `GET /api/categories`. For a new event, use the selected ca
     "venue": "Harbor Hall",
     "category": { "id": 3, "name": "Music" },
     "date": "2027-07-10T19:00:00",
-    "endDate": "2027-07-10T22:00:00"
+    "endDate": "2027-07-10T22:00:00",
+    "imagePath": "b05799b3-934e-4faf-ab28-23d2c035c3b1.jpg",
+    "status": "PENDING"
   },
   "status": "PENDING",
   "approvedBy": null,
@@ -490,11 +494,11 @@ Load categories with `GET /api/categories`. For a new event, use the selected ca
 }
 ```
 
-The initial status is `PENDING`.
+The initial status is `PENDING`. The event object includes `imagePath`, the stored file's relative path, or null for events without an image. The owner can load the image with `GET /api/organizer/events/{id}/image`. Once the event is published, `GET /api/events/{id}/image` serves the same image publicly.
 
 #### `PUT /api/organizer/events/{id}`
 
-**ORGANIZER.** Replace the details of an owned `PENDING` or `REJECTED` event.
+**ORGANIZER.** Replace the details of an owned `PENDING` or `REJECTED` event. A JSON request keeps the current image. To replace the image, send `multipart/form-data` with the same `event` and `image` parts as creation.
 
 ```
 PUT /api/organizer/events/7

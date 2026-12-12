@@ -35,7 +35,8 @@ export default function Login() {
                 const adminRoutes = ['/admin', '/admin/events', '/admin/organizers', '/admin/users'];
                 navigate(adminRoutes.includes(from) ? from : '/admin', { replace: true });
             } else if (role === 'ORGANIZER') {
-                navigate('/organizer/events', { replace: true });
+                const organizerPath = typeof from === 'string' && /^\/organizer\/events(?:\/(?:new|\d+(?:\/(?:bookings|tickets))?))?$/.test(from);
+                navigate(organizerPath ? from : '/organizer/events', { replace: true });
             } else if (role === 'CLIENT' || role === 'CUSTOMER') {
                 const eventPath = typeof from === 'string' && /^\/events\/[^/]+$/.test(from);
                 navigate(eventPath ? from : '/events', { replace: true });

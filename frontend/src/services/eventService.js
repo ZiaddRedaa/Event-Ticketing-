@@ -49,3 +49,30 @@ export async function getAllMyEvents() {
 
     return items;
 }
+
+export async function getMyEvent(id, signal) {
+    const response = await api.get(`/organizer/events/${id}`, { signal });
+    return response.data;
+}
+
+export async function getMyEventImage(id, signal) {
+    const response = await api.get(`/organizer/events/${id}/image`, { responseType: 'blob', signal });
+    return response.data;
+}
+
+export async function saveMyEvent(id, event, image) {
+    const body = new FormData();
+    body.append('event', new Blob([JSON.stringify(event)], { type: 'application/json' }));
+    if (image) body.append('image', image);
+
+    const options = { headers: { 'Content-Type': undefined } };
+    const response = id
+        ? await api.put(`/organizer/events/${id}`, body, options)
+        : await api.post('/organizer/events', body, options);
+    return response.data;
+}
+
+export async function createEventTicketType(id, ticket) {
+    const response = await api.post(`/tickets/events/${id}/types`, ticket);
+    return response.data;
+}

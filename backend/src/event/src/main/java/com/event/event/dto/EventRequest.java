@@ -11,7 +11,8 @@ public record EventRequest(
     @NotBlank @Size(max = 100) String title,
     @NotBlank @Size(max = 255) String description,
     @NotBlank @Size(max = 100) String venue,
-    @NotNull @Positive Long categoryId,
+    @Positive Long categoryId,
+    @Size(max = 100) String categoryName,
     @NotNull @Future LocalDateTime date,
     @NotNull LocalDateTime endDate
 ) {

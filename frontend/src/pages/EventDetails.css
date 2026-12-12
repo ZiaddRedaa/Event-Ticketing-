@@ -24,6 +24,8 @@
 }
 
 .event-details-hero {
+    position: relative;
+    overflow: hidden;
     min-height: 280px;
     display: flex;
     align-items: end;
@@ -37,7 +39,12 @@
 }
 
 .event-hero-content {
+    position: relative;
     max-width: 720px;
+}
+
+.event-details-hero .event-cover-image {
+    opacity: 0.37;
 }
 
 .event-category {

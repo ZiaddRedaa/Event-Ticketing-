@@ -25,6 +25,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/bookings/events/{eventId}").hasRole("ORGANIZER")
+                .requestMatchers(HttpMethod.GET, "/api/bookings/events/{eventId}/status").hasRole("CLIENT")
                 .requestMatchers(HttpMethod.POST, "/api/bookings/{bookingId}/cancel").hasRole("CLIENT")
                 .requestMatchers("/api/bookings", "/api/bookings/{bookingId}").hasRole("CLIENT")
                 .anyRequest().denyAll())

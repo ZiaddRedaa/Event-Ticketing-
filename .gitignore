@@ -11,6 +11,7 @@ target/
 logs/
 *.log
 *.log.*
+event-images/
 
 # Frontend dependencies and build output
 node_modules/

@@ -254,30 +254,17 @@ function MyBookings() {
                                             )}
                                         </div>
 
-                                        <div className="booking-card-actions">
-                                            <Link
-                                                to={`/bookings/${booking.bookingId}`}
-                                                className="details-btn"
+                                        {!isCancelled && (
+                                            <button
+                                                className="cancel-btn"
+                                                onClick={() => handleCancel(booking.bookingId)}
+                                                disabled={cancellingId === booking.bookingId}
                                             >
-                                                View Details
-                                            </Link>
-
-                                            {!isCancelled && (
-                                                <button
-                                                    className="cancel-btn"
-                                                    onClick={() =>
-                                                        handleCancel(booking.bookingId)
-                                                    }
-                                                    disabled={
-                                                        cancellingId === booking.bookingId
-                                                    }
-                                                >
-                                                    {cancellingId === booking.bookingId
-                                                        ? 'Cancelling...'
-                                                        : 'Cancel Booking'}
-                                                </button>
-                                            )}
-                                        </div>
+                                                {cancellingId === booking.bookingId
+                                                    ? 'Cancelling...'
+                                                    : 'Cancel Booking'}
+                                            </button>
+                                        )}
                                     </article>
                                 );
                             })}

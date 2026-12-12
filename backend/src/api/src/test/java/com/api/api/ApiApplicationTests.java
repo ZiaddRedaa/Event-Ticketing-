@@ -3,6 +3,7 @@ package com.api.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
@@ -25,6 +26,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
@@ -62,10 +64,12 @@ class ApiApplicationTests {
 			"GET, auth, /api/admin/users",
 			"PATCH, auth, /api/admin/organizers/3/approve",
 			"GET, event, /api/events?page=1",
+			"GET, event, /api/events/3/image",
 			"GET, event, /api/categories",
 			"PATCH, event, /api/admin/events/3/approve",
 			"POST, event, /api/admin/categories",
 			"GET, event, /api/organizer/events",
+			"GET, event, /api/organizer/events/3/image",
 			"GET, ticket, /api/tickets/events/3/types",
 			"GET, booking, /api/bookings"
 	})
@@ -75,6 +79,34 @@ class ApiApplicationTests {
 
 		assertThat(response.statusCode()).isEqualTo(200);
 		assertThat(response.body()).isEqualTo(service + " " + method + " " + path + " Bearer test-token");
+	}
+
+	@Test
+	void forwardsTheMultipartBodyAndBoundaryToTheEventService() throws IOException, InterruptedException {
+		String contentType = "multipart/form-data; boundary=event-form-boundary";
+		String formParts = "--event-form-boundary\r\n"
+				+ "Content-Disposition: form-data; name=\"event\"\r\n"
+				+ "Content-Type: application/json\r\n\r\n"
+				+ "{\"title\":\"Test event\"}\r\n--event-form-boundary\r\n"
+				+ "Content-Disposition: form-data; name=\"image\"; filename=\"cover.png\"\r\n"
+				+ "Content-Type: image/png\r\n\r\n";
+		ByteArrayOutputStream body = new ByteArrayOutputStream();
+		body.writeBytes(formParts.getBytes(StandardCharsets.UTF_8));
+		body.writeBytes(new byte[] {(byte) 0x89, 0x50, 0x4e, 0x47, 0, (byte) 0xff});
+		body.writeBytes("\r\n--event-form-boundary--\r\n".getBytes(StandardCharsets.UTF_8));
+		HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/organizer/events"))
+				.timeout(Duration.ofSeconds(10))
+				.header("Content-Type", contentType)
+				.POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()))
+				.build();
+
+		HttpResponse<byte[]> response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
+
+		assertThat(response.statusCode()).isEqualTo(200);
+		var receivedType = MediaType.parseMediaType(response.headers().firstValue("X-Test-Received-Content-Type").orElseThrow());
+		assertThat(receivedType.isCompatibleWith(MediaType.MULTIPART_FORM_DATA)).isTrue();
+		assertThat(receivedType.getParameter("boundary")).isEqualTo("event-form-boundary");
+		assertThat(response.body()).isEqualTo(body.toByteArray());
 	}
 
 	@Test
@@ -130,7 +162,12 @@ class ApiApplicationTests {
 			server.createContext("/", exchange -> {
 				String response = name + " " + exchange.getRequestMethod() + " " + exchange.getRequestURI()
 						+ " " + exchange.getRequestHeaders().getFirst("Authorization");
+				String contentType = exchange.getRequestHeaders().getFirst("Content-Type");
 				byte[] responseBody = response.getBytes(StandardCharsets.UTF_8);
+				if (contentType != null && contentType.startsWith("multipart/form-data")) {
+					exchange.getResponseHeaders().set("X-Test-Received-Content-Type", contentType);
+					responseBody = exchange.getRequestBody().readAllBytes();
+				}
 				try {
 					String requestId = exchange.getRequestHeaders().getFirst("X-Request-Id");
 					if (requestId != null) {

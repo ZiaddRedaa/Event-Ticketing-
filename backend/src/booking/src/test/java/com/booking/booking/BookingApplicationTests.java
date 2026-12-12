@@ -10,12 +10,18 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.booking.booking.entity.Booking;
 import com.booking.booking.repo.BookingRepository;
 import com.booking.booking.service.BookingServicesClient;
 import com.jayway.jsonpath.JsonPath;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -82,7 +88,15 @@ class BookingApplicationTests {
             .header("Authorization", "Bearer customer")
             .contentType("application/json")
             .content("{\"eventId\":7,\"ticketTypeId\":4,\"quantity\":1}");
-        mvc.perform(secondTicket).andExpect(status().isConflict());
+        mvc.perform(secondTicket).andExpect(status().isConflict())
+            .andExpect(jsonPath("$.type").value("urn:event-ticketing:booking:already-booked"));
+        var statusPath = "/api/bookings/events/7/status";
+        mvc.perform(get(statusPath).header("Authorization", "Bearer customer"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+        mvc.perform(get(statusPath).header("Authorization", "Bearer other-customer"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$").value(false));
+        mvc.perform(get(statusPath).header("Authorization", "Bearer owner"))
+            .andExpect(status().isForbidden());
         mvc.perform(get("/api/bookings/events/7").header("Authorization", "Bearer owner"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.totalElements").value(1))
@@ -106,7 +120,45 @@ class BookingApplicationTests {
         verify(services).release(any(), eq("customer"));
         mvc.perform(get("/api/bookings/events/7").header("Authorization", "Bearer owner"))
             .andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(get(statusPath).header("Authorization", "Bearer customer"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$").value(false));
         mvc.perform(secondTicket).andExpect(status().isCreated());
+    }
+
+    @Test
+    void concurrentRequestsForDifferentTicketTypesOnlyReserveOneTicket() throws Exception {
+        String token = "concurrent-customer";
+        authenticate(token, "21", "CLIENT");
+        var requestsStarted = new CountDownLatch(2);
+        when(services.customer(token)).thenAnswer(invocation -> {
+            requestsStarted.countDown();
+            assertTrue(requestsStarted.await(5, TimeUnit.SECONDS));
+            return new BookingServicesClient.Profile(21, "Nour", "CLIENT");
+        });
+        when(services.publishedEvent(19)).thenReturn(
+            new BookingServicesClient.EventData(LocalDateTime.now().plusHours(1))
+        );
+        when(services.reserve(any(), any(), eq(token)))
+            .thenReturn(new BookingServicesClient.Reservation("General"));
+
+        var executor = Executors.newFixedThreadPool(2);
+        try {
+            var requests = List.of(3, 4).stream().map(ticketTypeId -> executor.submit(() ->
+                mvc.perform(post("/api/bookings")
+                    .header("Authorization", "Bearer " + token)
+                    .contentType("application/json")
+                    .content("""
+                        {"eventId":19,"ticketTypeId":%d,"quantity":1}
+                        """.formatted(ticketTypeId)))
+                    .andReturn().getResponse().getStatus()
+            )).toList();
+            int firstStatus = requests.get(0).get(10, TimeUnit.SECONDS);
+            int secondStatus = requests.get(1).get(10, TimeUnit.SECONDS);
+            assertEquals(List.of(201, 409), List.of(firstStatus, secondStatus).stream().sorted().toList());
+            verify(services).reserve(any(), any(), eq(token));
+        } finally {
+            executor.shutdownNow();
+        }
     }
 
     @Test

@@ -49,6 +49,9 @@ public class Event {
 
     private LocalDateTime endDate;
 
+    @Column(length = 80)
+    private String imagePath;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Status status;
@@ -124,6 +127,14 @@ public class Event {
 
     public LocalDateTime getEndDate() {
         return endDate;
+    }
+
+    public String getImagePath() {
+        return imagePath;
+    }
+
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
     }
 
     public Status getStatus() {
