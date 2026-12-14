@@ -4,11 +4,7 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "booking",
-    indexes = {
-        @Index(name = "ix_booking_event", columnList = "event_id, confirmed_at, id"),
-        @Index(name = "ix_booking_customer", columnList = "customer_id, confirmed_at, id")
-    })
+@Table(name = "booking")
 public class Booking {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
