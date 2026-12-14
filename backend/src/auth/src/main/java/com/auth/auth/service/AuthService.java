@@ -7,8 +7,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.security.authentication.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 import java.nio.charset.StandardCharsets;
@@ -49,7 +47,6 @@ public class AuthService {
         );
     }
 
-    @Transactional(propagation = Propagation.MANDATORY)
     public User registerAdmin(RegisterRequest request) {
         return register(request, Role.ADMIN, Status.ACTIVE);
     }
